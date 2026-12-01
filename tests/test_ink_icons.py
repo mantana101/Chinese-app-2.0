@@ -86,6 +86,19 @@ setTimeout(() => {
   cr.innerHTML = '';
   w.eval('renderCard(window.__cardRoot)');
   out.cardNoTone = cr.querySelectorAll('.tone-strip').length;
+  const pr = w.document.createElement('div');
+  w.__phraseRoot = pr;
+  w.eval('renderPhrases(window.__phraseRoot)');
+  out.phStrips = pr.querySelectorAll('.ph-p .tone-strip').length;
+  out.phFirstIcons = pr.querySelector('.ph-p .tone-strip').querySelectorAll('.ink-ic').length;
+  w.eval('dictQuery = "你好"');
+  const dr = w.document.createElement('div');
+  w.__dictRoot = dr;
+  w.eval('renderDict(window.__dictRoot)');
+  out.dictRows = dr.querySelectorAll('.dict-row').length;
+  out.dictStripIcons = dr.querySelector('.d-p .tone-strip') ? dr.querySelector('.d-p .tone-strip').querySelectorAll('.ink-ic').length : 0;
+  w.eval('window.__kidCard = kidVocabCard({h:"你好", p:"nǐ hǎo", r:"привет", ru:"ни хао"})');
+  out.kidStripIcons = w.__kidCard.querySelector('.kid-p .tone-strip').querySelectorAll('.ink-ic').length;
   process.stdout.write(JSON.stringify(out));
   process.exit(0);
 }, 900);
@@ -121,6 +134,9 @@ class InkIconsWiring(unittest.TestCase):
         self.assertIn("const TONE_MARKS = {", app, "нет таблицы диакритики")
         self.assertIn("function toneStrip(pinyin)", app, "нет сборщика полоски контуров")
         self.assertIn("${toneStrip(py)}", app, "карточка SRS не рисует полоску контуров")
+        self.assertIn('${toneStrip(w.p)}</div>', app, "слова урока/детские карточки без полоски")
+        self.assertIn('${toneStrip(it.p)}', app, "фразы без полоски")
+        self.assertEqual(app.count("toneStrip("), 7, "определение + 6 мест использования")
         self.assertIn('class="ink-ic"', app, "SVG не рендерится")
 
     def test_css_styles_icons(self):
@@ -161,6 +177,15 @@ class InkIconsDom(unittest.TestCase):
     def test_icons_are_distinct(self):
         self.assertGreaterEqual(self.out["navUnique"], 15,
                                 "иконки повторяются — должно быть по одной на раздел")
+
+    def test_tone_strips_everywhere(self):
+        self.assertGreaterEqual(self.out["phStrips"], 1,
+                                f"во фразах нет полосок: {self.out['phStrips']}")
+        self.assertGreaterEqual(self.out["phFirstIcons"], 1, "контур у первой фразы пуст")
+        self.assertGreaterEqual(self.out["dictRows"], 1, "словарь не нашёл 你好")
+        self.assertEqual(self.out["dictStripIcons"], 2,
+                         f"контуров у 你好 в словаре: {self.out['dictStripIcons']}")
+        self.assertEqual(self.out["kidStripIcons"], 2, "детская карточка без контуров")
 
     def test_tone_strip_on_srs_cards(self):
         self.assertEqual(self.out["cardStrips"], 2,
