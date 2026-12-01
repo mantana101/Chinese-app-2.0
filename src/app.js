@@ -904,7 +904,7 @@ function kidVocabCard(w) {
   }).join('<span class="syl-sep">·</span>');
   const tones = (w.tone || []).map(n => `<span class="tone-badge t${n}">${n ? n : '0'}</span>`).join('');
   return el('div', 'vcard kid-card', `
-    <div class="kid-p">${esc(w.p)}</div>
+    <div class="kid-p">${esc(w.p)}${toneStrip(w.p)}</div>
     <div class="kid-syls">${syls}</div>
     <div class="kid-h">${esc(w.h)}</div>
     <div class="kid-ru">читай: <b>${esc(w.ru || '')}</b></div>
@@ -1000,7 +1000,7 @@ function renderLesson(root, args) {
   l.vocab.forEach(w => {
     tbl.appendChild(l.kid ? kidVocabCard(w) : el('div', 'vcard', `
       <div class="vc-h">${ruby(w.h)}</div>
-      <div class="vc-p">${esc(w.p)}</div>
+      <div class="vc-p">${esc(w.p)}${toneStrip(w.p)}</div>
       <div class="vc-r">${esc(w.r)}</div>
       <div class="vc-tools">${toneBtn(w.h, 'speak sm')}<button class="speak sm add-card" data-w="${esc(w.h)}|${esc(w.p)}|${esc(w.r)}" title="В карточки" aria-label="Добавить ${esc(w.h)} в карточки">＋</button></div>`));
   });
@@ -2007,7 +2007,7 @@ function renderPhrases(root) {
     cat.items.forEach(it => {
       list.appendChild(el('div', 'ph-row', `
         <span class="ph-h">${ruby(it.h)}</span>
-        <span class="ph-p">${esc(it.p)}</span>
+        <span class="ph-p">${esc(it.p)}${toneStrip(it.p)}</span>
         <span class="ph-r">${esc(it.r)}</span>
         ${toneBtn(it.h, 'speak sm')}`));
     });
@@ -2051,7 +2051,7 @@ function renderDict(root) {
     found.slice(0, 300).forEach(w => {
       list.appendChild(el('div', 'dict-row', `
         <span class="d-h">${ruby(w.h)}</span>
-        <span class="d-p">${esc(w.p)}</span>
+        <span class="d-p">${esc(w.p)}${toneStrip(w.p)}</span>
         <span class="d-r">${esc(w.r)}</span>
         <span class="d-src">${esc(w.src || '')}</span>
         ${toneBtn(w.h, 'speak sm')}`));

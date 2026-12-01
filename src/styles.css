@@ -2335,3 +2335,8 @@ button { font-family: inherit; cursor: pointer; }
 /* Контур тона рядом с пиньинь на карточке SRS */
 .tone-strip { display: inline-flex; gap: 3px; margin-left: 9px; vertical-align: -2px; color: var(--gold); opacity: .92; }
 .tone-strip .ink-ic { width: 22px; height: 17px; stroke-width: 2.2; }
+
+/* Полоска контуров в остальных местах с пиньинь */
+.vc-p .tone-strip .ink-ic { width: 20px; height: 15px; }
+.kid-p .tone-strip .ink-ic { width: 22px; height: 17px; }
+.ph-p .tone-strip .ink-ic, .d-p .tone-strip .ink-ic { width: 17px; height: 13px; }
