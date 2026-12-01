@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Тушевые пиктограммы: эмодзи в меню и ступеньках заменены SVG.
+
+Продолжение «рукотворного» дизайна (запрос «не выглядит как созданный
+ИИ»): эмодзи в навигации и ступеньках — типовой дешёвый приём. Теперь
+там 17 рисованных иконок-штрихов (INK_ICONS, currentColor, чуть
+дрожащая линия) в стиле туши; эмодзи остаются только в контенте.
+"""
+
+import json
+import os
+import shutil
+import subprocess
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+DOM_SCRIPT = r"""
+const fs = require('fs');
+const {JSDOM} = require(process.argv[2] + '/jsdom/lib/api.js');
+const dom = new JSDOM(fs.readFileSync(process.argv[1], 'utf8'), {
+  runScripts: 'dangerously', url: 'http://127.0.0.1/', pretendToBeVisual: true,
+  beforeParse(w) {
+    w.matchMedia = () => ({matches: false, addEventListener(){}, removeEventListener(){}});
+    w.HTMLMediaElement.prototype.play = () => Promise.resolve();
+    w.speechSynthesis = {speak(){}, cancel(){}, getVoices: () => []};
+    w.SpeechSynthesisUtterance = function (t) { this.text = t; };
+    w.scrollTo = () => {};
+    w.fetch = () => Promise.reject(new Error('offline'));
+  }
+});
+const w = dom.window;
+setTimeout(() => {
+  const out = {};
+  const nav = w.document.getElementById('nav');
+  out.navSvg = nav ? nav.querySelectorAll('.ink-ic').length : 0;
+  const navText = nav ? nav.textContent : '';
+  out.navEmoji = ['🏠', '📚', '🎯', '🗂', '🎬', '🐼', '🎵', '✍', '📄', '💬', '🔎', '📊', '👨', '👤', '🔤']
+    .filter(e => navText.includes(e));
+  out.mnavSvg = (w.document.getElementById('mnav') || {querySelectorAll(){return []}}).querySelectorAll('.ink-ic').length;
+  const uniq = new Set();
+  nav && nav.querySelectorAll('.ink-ic path').forEach(p => uniq.add(p.getAttribute('d')));
+  out.navUnique = uniq.size;
+  out.stepsSvg = (() => {
+    const s = w.eval('renderSteps(LESSONS.l1)');
+    const n = s.querySelectorAll('.sc-ic .ink-ic').length;
+    return n;
+  })();
+  out.stepEmoji = (() => {
+    const s = w.eval('renderSteps(LESSONS.l1)');
+    const txt = s.querySelector('.sp-row').textContent;
+    return ['🐼', '🔤', '📖', '📐', '💬', '✏', '🏠'].filter(e => txt.includes(e)).length;
+  })();
+  process.stdout.write(JSON.stringify(out));
+  process.exit(0);
+}, 900);
+"""
+
+
+def read(*parts) -> str:
+    with open(os.path.join(ROOT, *parts), encoding="utf-8") as f:
+        return f.read()
+
+
+class InkIconsWiring(unittest.TestCase):
+    def test_icon_set_exists(self):
+        app = read("src", "app.js")
+        self.assertIn("const INK_ICONS = {", app, "нет набора тушевых иконок")
+        for key in ("home", "lessons", "abc", "target", "cards", "film", "panda",
+                    "tones", "brush", "scroll", "chat", "search", "bag",
+                    "chart", "teacher", "person", "book", "ruler", "pencil"):
+            self.assertIn(f"{key}: '", app, f"нет иконки «{key}»")
+        self.assertIn("function inkIcon(name)", app)
+
+    def test_nav_and_steps_use_ink_icons(self):
+        app = read("src", "app.js")
+        self.assertNotIn("['home', '🏠'", app, "в меню остались эмодзи")
+        self.assertNotIn("icon: '🐼'", app, "у ступеньки-учителя остался эмодзи")
+        self.assertIn("inkIcon(s.icon)", app, "чипс ступеньки не рисует SVG")
+        self.assertIn('class="ink-ic"', app, "SVG не рендерится")
+
+    def test_css_styles_icons(self):
+        css = read("src", "styles.css")
+        for cls in (".ink-ic", ".ni .ink-ic", ".sc-ic .ink-ic"):
+            self.assertIn(cls, css, f"в styles.css нет {cls}")
+        self.assertIn("stroke: currentColor", css, "иконки должны наследовать цвет")
+
+
+class InkIconsDom(unittest.TestCase):
+    """jsdom: в меню и ступеньках — SVG, эмодзи не осталось."""
+
+    @classmethod
+    def setUpClass(cls):
+        node = shutil.which("node")
+        if not node:
+            raise unittest.SkipTest("нет node — нечего проверять в браузере")
+        if not os.path.isdir(os.path.join(ROOT, "node_modules", "jsdom")):
+            raise unittest.SkipTest("нет jsdom — браузерные проверки пропущены")
+        index = os.path.join(ROOT, "index.html")
+        if not os.path.exists(index):
+            raise unittest.SkipTest("нет index.html — сначала сборка")
+        res = subprocess.run([node, "-e", DOM_SCRIPT, index,
+                              os.path.join(ROOT, "node_modules")],
+                             capture_output=True, text=True, timeout=180)
+        if res.returncode != 0:
+            raise AssertionError("jsdom упал: " + res.stderr[-800:])
+        cls.out = json.loads(res.stdout)
+
+    def test_nav_has_svg_icons(self):
+        self.assertGreaterEqual(self.out["navSvg"], 15,
+                                f"в меню меньше 15 SVG: {self.out['navSvg']}")
+
+    def test_nav_has_no_emoji(self):
+        self.assertEqual(self.out["navEmoji"], [],
+                         f"в меню остались эмодзи: {self.out['navEmoji']}")
+
+    def test_icons_are_distinct(self):
+        self.assertGreaterEqual(self.out["navUnique"], 15,
+                                "иконки повторяются — должно быть по одной на раздел")
+
+    def test_mobile_nav_and_steps(self):
+        self.assertGreaterEqual(self.out["mnavSvg"], 8, "в мобильном меню нет SVG")
+        self.assertGreaterEqual(self.out["stepsSvg"], 5, "у ступенек нет SVG")
+        self.assertEqual(self.out["stepEmoji"], 0, "в ступеньках остались эмодзи")
+
+
+if __name__ == "__main__":
+    unittest.main()

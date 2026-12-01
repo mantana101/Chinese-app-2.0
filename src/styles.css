@@ -2309,3 +2309,16 @@ button { font-family: inherit; cursor: pointer; }
 /* Тёмная тема: стикер и росчерк чуть тише */
 [data-theme="dark"] .pa-tip { background: rgba(255,214,90,.07); }
 [data-theme="dark"] .t-chips .btn:nth-child(3n) { background: rgba(240,182,79,.09); }
+
+/* ---------- Тушевые пиктограммы ---------- */
+.ink-ic {
+  width: 19px; height: 19px; display: block;
+  fill: none; stroke: currentColor;
+  stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+.ni { display: inline-grid; place-items: center; }
+.ni .ink-ic { width: 20px; height: 20px; }
+.mnav .ni .ink-ic { width: 21px; height: 21px; }
+.sc-ic { display: inline-grid; place-items: center; }
+.sc-ic .ink-ic { width: 19px; height: 19px; }
+#nav a.active .ink-ic, .mnav a.active .ink-ic { stroke-width: 2.1; }
