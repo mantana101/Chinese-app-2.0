@@ -1539,7 +1539,7 @@ function renderCard(host) {
 
   front.appendChild(el('div', 'fc-progress', `Карточка ${s.idx + 1} / ${s.pool.length}`));
   front.appendChild(el('div', 'fc-hanzi', esc(c.h)));
-  front.appendChild(el('div', 'fc-pinyin', esc(py)));
+  front.appendChild(el('div', 'fc-pinyin', `${esc(py)}${toneStrip(py)}`));
   const showBtn = el('button', 'btn btn-primary fc-show', 'Показать перевод');
   front.appendChild(showBtn);
   front.appendChild(el('div', 'fc-speak-row', `${toneBtn(c.h, 'speak big')}<span>произношение · нажмите карточку</span>`));
@@ -1549,7 +1549,7 @@ function renderCard(host) {
 
   back.appendChild(el('div', 'fc-progress', `Карточка ${s.idx + 1} / ${s.pool.length}`));
   back.appendChild(el('div', 'fc-hanzi sm', esc(c.h)));
-  back.appendChild(el('div', 'fc-pinyin', esc(py)));
+  back.appendChild(el('div', 'fc-pinyin', `${esc(py)}${toneStrip(py)}`));
   back.appendChild(el('div', 'fc-reveal', `<b>${esc(tr)}</b><br><span class="fc-tip">Перевод</span>`));
   back.appendChild(el('div', 'fc-speak-row', `${toneBtn(c.h, 'speak big')}<span>свайп ← снова · → помню</span>`));
 
@@ -5065,6 +5065,20 @@ const INK_ICONS = {
 function inkIcon(name) {
   const d = INK_ICONS[name] || INK_ICONS.home;
   return `<svg class="ink-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+}
+
+/* Тон слога определяем по диакритике пиньиня: nǐ → 3, zhōngwén → 1,2.
+   Полоска контуров рядом с пиньинь: ребёнок видит форму голоса слова
+   ещё до прослушивания. Слоги без тона (нейтральные) контур не дают. */
+const TONE_MARKS = { 'ā':1,'á':2,'ǎ':3,'à':4,'ē':1,'é':2,'ě':3,'è':4,'ī':1,'í':2,'ǐ':3,'ì':4,'ō':1,'ó':2,'ǒ':3,'ò':4,'ū':1,'ú':2,'ǔ':3,'ù':4,'ǖ':1,'ǘ':2,'ǚ':3,'ǜ':4 };
+function toneStrip(pinyin) {
+  const tones = [];
+  for (const ch of String(pinyin || '')) {
+    const n = TONE_MARKS[ch];
+    if (n) tones.push(n);
+  }
+  if (!tones.length) return '';
+  return `<span class="tone-strip" aria-hidden="true">${tones.slice(0, 6).map(n => inkIcon('tone' + n)).join('')}</span>`;
 }
 
 function initNav() {
