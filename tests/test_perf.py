@@ -89,11 +89,14 @@ class LazyLexicon(StaticBase):
         стикеры-подсказки, +2 КБ gzip. Запрошено пользователем: «дизайн
         приятнее и не выглядит как созданный ИИ». Затем 213: тушевые SVG-пиктограммы
         вместо эмодзи в меню и ступеньках (17 иконок-штрихов), +2 КБ gzip.
+        Затем 214: контуры четырёх тонов в тренажёре и полоска контуров
+        рядом с пиньинь на карточках SRS (тоны видны как мазки кисти),
+        +1 КБ gzip.
         """
         _, _, raw = self.get("/")
         with open(os.path.join(ROOT, "index.html"), "rb") as f:
             packed = len(gzip.compress(f.read(), 9))
-        self.assertLess(packed, 213_000, f"страница всё ещё тяжёлая: {packed} Б")
+        self.assertLess(packed, 214_000, f"страница всё ещё тяжёлая: {packed} Б")
 
 
 class Fonts(StaticBase):

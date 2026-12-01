@@ -69,6 +69,23 @@ setTimeout(() => {
   w.eval('renderTones(window.__quizRoot)');
   out.toneOptIcons = tq.querySelectorAll('.tone-opt .ink-ic').length;
   out.toneOptText = tq.querySelector('.tone-opt').textContent.trim();
+  w.eval('cardSession = { pool: [{h:"你好", p:"nǐ hǎo", r:"привет"}], idx: 0, right: 0, wrong: 0, revealed: false }');
+  const cr = w.document.createElement('div');
+  w.__cardRoot = cr;
+  w.eval('renderCard(window.__cardRoot)');
+  out.cardStrips = cr.querySelectorAll('.tone-strip').length;
+  out.cardStripIcons = cr.querySelector('.tone-strip').querySelectorAll('.ink-ic').length;
+  out.cardPy = cr.querySelector('.fc-pinyin').textContent;
+  w.eval('cardSession = { pool: [{h:"中文", p:"zhōngwén", r:"китайский"}], idx: 0, right: 0, wrong: 0, revealed: false }');
+  cr.innerHTML = '';
+  w.eval('renderCard(window.__cardRoot)');
+  const ds = [];
+  cr.querySelector('.tone-strip').querySelectorAll('.ink-ic path').forEach(pp => ds.push(pp.getAttribute('d')));
+  out.cardStripUnique = new Set(ds).size;
+  w.eval('cardSession = { pool: [{h:"的", p:"de", r:" possessive"}], idx: 0, right: 0, wrong: 0, revealed: false }');
+  cr.innerHTML = '';
+  w.eval('renderCard(window.__cardRoot)');
+  out.cardNoTone = cr.querySelectorAll('.tone-strip').length;
   process.stdout.write(JSON.stringify(out));
   process.exit(0);
 }, 900);
@@ -101,6 +118,9 @@ class InkIconsWiring(unittest.TestCase):
             self.assertIn(f"{key}: '", app, f"нет контура тона «{key}»")
         self.assertIn("${inkIcon('tone' + t.n)}", app, "карточка тона не рисует контур")
         self.assertIn("${inkIcon('tone' + n)}<b>${n}</b>", app, "кнопка-ответ без контура")
+        self.assertIn("const TONE_MARKS = {", app, "нет таблицы диакритики")
+        self.assertIn("function toneStrip(pinyin)", app, "нет сборщика полоски контуров")
+        self.assertIn("${toneStrip(py)}", app, "карточка SRS не рисует полоску контуров")
         self.assertIn('class="ink-ic"', app, "SVG не рендерится")
 
     def test_css_styles_icons(self):
@@ -141,6 +161,15 @@ class InkIconsDom(unittest.TestCase):
     def test_icons_are_distinct(self):
         self.assertGreaterEqual(self.out["navUnique"], 15,
                                 "иконки повторяются — должно быть по одной на раздел")
+
+    def test_tone_strip_on_srs_cards(self):
+        self.assertEqual(self.out["cardStrips"], 2,
+                         f"полосок контура на карточке: {self.out['cardStrips']} (лицо+оборот)")
+        self.assertEqual(self.out["cardStripIcons"], 2,
+                         f"контуров в полоске «nǐ hǎo»: {self.out['cardStripIcons']}")
+        self.assertIn("nǐ hǎo", self.out["cardPy"], "пиньинь на карточке искажён")
+        self.assertEqual(self.out["cardStripUnique"], 2, "в zhōngwén должны быть 2 разных контура (1,2)")
+        self.assertEqual(self.out["cardNoTone"], 0, "у нейтрального слога не должно быть контура")
 
     def test_tone_shapes_in_trainer(self):
         self.assertEqual(self.out["toneCellShapes"], 4,
