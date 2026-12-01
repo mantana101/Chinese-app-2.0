@@ -121,7 +121,7 @@ class PinyinPageWiring(unittest.TestCase):
     def test_route_and_nav(self):
         app = read("src", "app.js")
         self.assertIn("pinyin: renderPinyin", app, "маршрут #/pinyin зарегистрирован")
-        self.assertIn("['pinyin', '🔤', 'Азбука']", app, "есть пункт меню «Азбука»")
+        self.assertIn("['pinyin', 'abc', 'Азбука']", app, "есть пункт меню «Азбука»")
         self.assertIn("#/pinyin", app, "ссылки на азбуку есть")
 
     def test_kid_intro_links_to_abc(self):
