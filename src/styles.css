@@ -2324,3 +2324,10 @@ button { font-family: inherit; cursor: pointer; }
 #nav a.active .ink-ic, .mnav a.active .ink-ic { stroke-width: 2.1; }
 
 .tile-ic .ink-ic { width: 26px; height: 26px; stroke-width: 1.6; }
+
+/* ---------- Контуры тонов ---------- */
+.tc-shape { margin: 4px auto 6px; color: var(--gold); }
+.tc-shape .ink-ic { width: 56px; height: 40px; }
+.tone-opt { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.tone-opt .ink-ic { width: 26px; height: 22px; }
+.tone-opt b { font-size: 16px; line-height: 1; }

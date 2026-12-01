@@ -56,6 +56,19 @@ setTimeout(() => {
   out.tilesSvg = grid ? grid.querySelectorAll('.tile-ic .ink-ic').length : 0;
   out.tilesEmoji = grid ? ['📚', '🎯', '🗂', '🎬', '🐼', '🎵', '✍', '📄', '💬', '🏠', '🔎', '📊']
     .filter(e => grid.textContent.includes(e)).length : -1;
+  const tr = w.document.createElement('div');
+  w.__toneRoot = tr;
+  w.eval('renderTones(window.__toneRoot)');
+  out.toneCellShapes = tr.querySelectorAll('.tc-shape .ink-ic').length;
+  const uniqTones = new Set();
+  tr.querySelectorAll('.tc-shape .ink-ic path').forEach(pp => uniqTones.add(pp.getAttribute('d')));
+  out.toneCellUnique = uniqTones.size;
+  w.eval('toneState.mode = "quiz"; toneState.pool = []');
+  const tq = w.document.createElement('div');
+  w.__quizRoot = tq;
+  w.eval('renderTones(window.__quizRoot)');
+  out.toneOptIcons = tq.querySelectorAll('.tone-opt .ink-ic').length;
+  out.toneOptText = tq.querySelector('.tone-opt').textContent.trim();
   process.stdout.write(JSON.stringify(out));
   process.exit(0);
 }, 900);
@@ -84,6 +97,10 @@ class InkIconsWiring(unittest.TestCase):
         self.assertIn("inkIcon(s.icon)", app, "чипс ступеньки не рисует SVG")
         self.assertIn('${inkIcon(t.ic)}', app, "плитка главной не рисует SVG")
         self.assertNotIn("ic: '📚'", app, "у плитки «План курса» остался эмодзи")
+        for key in ("tone1", "tone2", "tone3", "tone4"):
+            self.assertIn(f"{key}: '", app, f"нет контура тона «{key}»")
+        self.assertIn("${inkIcon('tone' + t.n)}", app, "карточка тона не рисует контур")
+        self.assertIn("${inkIcon('tone' + n)}<b>${n}</b>", app, "кнопка-ответ без контура")
         self.assertIn('class="ink-ic"', app, "SVG не рендерится")
 
     def test_css_styles_icons(self):
@@ -124,6 +141,14 @@ class InkIconsDom(unittest.TestCase):
     def test_icons_are_distinct(self):
         self.assertGreaterEqual(self.out["navUnique"], 15,
                                 "иконки повторяются — должно быть по одной на раздел")
+
+    def test_tone_shapes_in_trainer(self):
+        self.assertEqual(self.out["toneCellShapes"], 4,
+                         f"контуров в карточках тонов: {self.out['toneCellShapes']}")
+        self.assertEqual(self.out["toneCellUnique"], 4, "контуры тонов повторяются")
+        self.assertEqual(self.out["toneOptIcons"], 4, "в кнопках-ответах нет контуров")
+        self.assertIn(self.out["toneOptText"], {"1", "2", "3", "4"},
+                      f"цифра в кнопке-ответе не читается: {self.out['toneOptText']!r}")
 
     def test_home_tiles_use_ink_icons(self):
         self.assertGreaterEqual(self.out["tilesSvg"], 12,
