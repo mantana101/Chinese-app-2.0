@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<meta name="app-build" content="1bd4eeeb0a69">
+<meta name="app-build" content="786d5fe25555">
 <meta name="author" content="Шамсиддин">
 <link rel="icon" href="data:image/svg+xml,<svg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'><rect%20width='64'%20height='64'%20rx='14'%20fill='%2312100e'/><rect%20x='3'%20y='3'%20width='58'%20height='58'%20rx='11'%20fill='none'%20stroke='%23e0b354'%20stroke-width='2'/><text%20x='32'%20y='45'%20font-size='38'%20text-anchor='middle'%20fill='%23e0b354'%20font-family='Noto%20Sans%20SC,%20PingFang%20SC,%20Microsoft%20YaHei,%20sans-serif'>学</text></svg>">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2583,6 +2583,8 @@ button { font-family: inherit; cursor: pointer; }
 .sc-ic { display: inline-grid; place-items: center; }
 .sc-ic .ink-ic { width: 19px; height: 19px; }
 #nav a.active .ink-ic, .mnav a.active .ink-ic { stroke-width: 2.1; }
+
+.tile-ic .ink-ic { width: 26px; height: 26px; stroke-width: 1.6; }
 
 </style>
 </head>
@@ -6443,22 +6445,22 @@ function renderHome(root) {
 
   const grid = el('div', 'card-grid');
   const tiles = [
-    { r: 'plan', ic: '📚', t: 'План курса', s: '4 модуля · 15 уроков' },
-    { r: 'diag', ic: '🎯', t: 'Определить уровень', s: 'Тест из 50 вопросов' },
-    { r: 'cards', ic: '🗂️', t: 'Карточки', s: due ? `${due} к повторению` : 'Все повторены — красавчик!' },
-    { r: 'videos', ic: '🎬', t: 'Видео-уроки', s: 'Анимация со звуком' },
-    { r: 'tutor', ic: '🐼', t: 'Мэймэй-помощник', s: 'Спроси панду' },
-    { r: 'tones', ic: '🎵', t: 'Тоны', s: 'Тренажёр 4-го тона' },
-    { r: 'write', ic: '✍️', t: 'Пропись', s: 'Иероглифы кистью' },
-    { r: 'read', ic: '📄', t: 'Чтение', s: '3 текста с пиньинь' },
-    { r: 'phrases', ic: '💬', t: 'Фразы', s: 'Готовые реплики' },
-    { r: 'homework', ic: '🏠', t: 'Домашки', s: 'Сделать и отправить' },
-    { r: 'dict', ic: '🔎', t: 'Словарь', s: 'Поиск по всем словам' },
-    { r: 'stats', ic: '📊', t: 'Статистика', s: 'Прогресс и ошибки' }
+    { r: 'plan', ic: 'lessons', t: 'План курса', s: '4 модуля · 15 уроков' },
+    { r: 'diag', ic: 'target', t: 'Определить уровень', s: 'Тест из 50 вопросов' },
+    { r: 'cards', ic: 'cards', t: 'Карточки', s: due ? `${due} к повторению` : 'Все повторены — красавчик!' },
+    { r: 'videos', ic: 'film', t: 'Видео-уроки', s: 'Анимация со звуком' },
+    { r: 'tutor', ic: 'panda', t: 'Мэймэй-помощник', s: 'Спроси панду' },
+    { r: 'tones', ic: 'tones', t: 'Тоны', s: 'Тренажёр 4-го тона' },
+    { r: 'write', ic: 'brush', t: 'Пропись', s: 'Иероглифы кистью' },
+    { r: 'read', ic: 'scroll', t: 'Чтение', s: '3 текста с пиньинь' },
+    { r: 'phrases', ic: 'chat', t: 'Фразы', s: 'Готовые реплики' },
+    { r: 'homework', ic: 'bag', t: 'Домашки', s: 'Сделать и отправить' },
+    { r: 'dict', ic: 'search', t: 'Словарь', s: 'Поиск по всем словам' },
+    { r: 'stats', ic: 'chart', t: 'Статистика', s: 'Прогресс и ошибки' }
   ];
   tiles.forEach(t => {
     const c = el('a', `tile${t.r === 'cards' && due ? ' tile-hot' : ''}`, `
-      <div class="tile-ic">${t.ic}</div>
+      <div class="tile-ic">${inkIcon(t.ic)}</div>
       <div><b>${t.t}</b><span>${t.s}</span></div>`);
     c.href = `#/${t.r}`;
     grid.appendChild(c);

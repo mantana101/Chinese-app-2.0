@@ -52,6 +52,10 @@ setTimeout(() => {
     const txt = s.querySelector('.sp-row').textContent;
     return ['🐼', '🔤', '📖', '📐', '💬', '✏', '🏠'].filter(e => txt.includes(e)).length;
   })();
+  const grid = w.document.querySelector('.card-grid');
+  out.tilesSvg = grid ? grid.querySelectorAll('.tile-ic .ink-ic').length : 0;
+  out.tilesEmoji = grid ? ['📚', '🎯', '🗂', '🎬', '🐼', '🎵', '✍', '📄', '💬', '🏠', '🔎', '📊']
+    .filter(e => grid.textContent.includes(e)).length : -1;
   process.stdout.write(JSON.stringify(out));
   process.exit(0);
 }, 900);
@@ -78,6 +82,8 @@ class InkIconsWiring(unittest.TestCase):
         self.assertNotIn("['home', '🏠'", app, "в меню остались эмодзи")
         self.assertNotIn("icon: '🐼'", app, "у ступеньки-учителя остался эмодзи")
         self.assertIn("inkIcon(s.icon)", app, "чипс ступеньки не рисует SVG")
+        self.assertIn('${inkIcon(t.ic)}', app, "плитка главной не рисует SVG")
+        self.assertNotIn("ic: '📚'", app, "у плитки «План курса» остался эмодзи")
         self.assertIn('class="ink-ic"', app, "SVG не рендерится")
 
     def test_css_styles_icons(self):
@@ -118,6 +124,12 @@ class InkIconsDom(unittest.TestCase):
     def test_icons_are_distinct(self):
         self.assertGreaterEqual(self.out["navUnique"], 15,
                                 "иконки повторяются — должно быть по одной на раздел")
+
+    def test_home_tiles_use_ink_icons(self):
+        self.assertGreaterEqual(self.out["tilesSvg"], 12,
+                                f"на главной меньше 12 SVG-плиток: {self.out['tilesSvg']}")
+        self.assertEqual(self.out["tilesEmoji"], 0,
+                         "на главной остались эмодзи-плитки")
 
     def test_mobile_nav_and_steps(self):
         self.assertGreaterEqual(self.out["mnavSvg"], 8, "в мобильном меню нет SVG")

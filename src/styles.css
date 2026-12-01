@@ -2322,3 +2322,5 @@ button { font-family: inherit; cursor: pointer; }
 .sc-ic { display: inline-grid; place-items: center; }
 .sc-ic .ink-ic { width: 19px; height: 19px; }
 #nav a.active .ink-ic, .mnav a.active .ink-ic { stroke-width: 2.1; }
+
+.tile-ic .ink-ic { width: 26px; height: 26px; stroke-width: 1.6; }
