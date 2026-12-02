@@ -65,6 +65,20 @@ class HandmadePolish(unittest.TestCase):
         self.assertIn("@media (prefers-reduced-motion: reduce)", self.css,
                       "анимации должны отключаться по системной настройке")
 
+    def test_paper_labels_on_panel_headers(self):
+        self.assertIn("Бумажные ярлыки: заголовки панелей", self.css)
+        self.assertIn("border-radius: 9px 7px 10px 6px / 7px 10px 6px 9px", self.css,
+                      "углы ярлыка должны быть «отрезаны ножницами» (4 разных радиуса)")
+        self.assertIn("width: fit-content", self.css,
+                      "ярлык должен обнимать текст, а не тянуться через панель")
+        self.assertIn("transform: rotate(-.4deg)", self.css, "ярлык наклеен чуть набок")
+        block = self.css.split("Бумажные ярлыки")[1]
+        self.assertNotIn("gradient", block, "в ярлыках не должно быть градиентов")
+
+    def test_quiz_done_label_centered(self):
+        self.assertIn(".quiz-done h3 { margin-left: auto; margin-right: auto; }", self.css,
+                      "ярлык «Сессия завершена!» должен остаться по центру")
+
     def test_readme_mentions_human_touches(self):
         readme = read("README.md")
         self.assertIn("кнопки — оттиски печати без градиентов", readme)

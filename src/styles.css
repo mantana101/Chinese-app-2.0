@@ -2340,3 +2340,20 @@ button { font-family: inherit; cursor: pointer; }
 .vc-p .tone-strip .ink-ic { width: 20px; height: 15px; }
 .kid-p .tone-strip .ink-ic { width: 22px; height: 17px; }
 .ph-p .tone-strip .ink-ic, .d-p .tone-strip .ink-ic { width: 17px; height: 13px; }
+
+/* ---------- Бумажные ярлыки: заголовки панелей ---------- */
+/* Заголовок панели — как ярлык, вырезанный ножницами из плотной бумаги
+   и наклеенный чуть набок: четыре разных радиуса углов («от руки»),
+   лёгкий наклон и тонкая тень одного слоя бумаги. Только ровный тон,
+   без градиентов. */
+.panel h3, .module-head h3 {
+  width: fit-content;
+  max-width: 100%;
+  background: rgba(var(--tint), .05);
+  border: 1px solid rgba(var(--tint), .16);
+  border-radius: 9px 7px 10px 6px / 7px 10px 6px 9px;
+  padding: 6px 13px 5px;
+  transform: rotate(-.4deg);
+  box-shadow: 0 1px 0 rgba(31,26,44,.06);
+}
+.quiz-done h3 { margin-left: auto; margin-right: auto; }
