@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<meta name="app-build" content="4ab144969310">
+<meta name="app-build" content="ec1bf4d29933">
 <meta name="author" content="Шамсиддин">
 <link rel="icon" href="data:image/svg+xml,<svg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'><rect%20width='64'%20height='64'%20rx='14'%20fill='%2312100e'/><rect%20x='3'%20y='3'%20width='58'%20height='58'%20rx='11'%20fill='none'%20stroke='%23e0b354'%20stroke-width='2'/><text%20x='32'%20y='45'%20font-size='38'%20text-anchor='middle'%20fill='%23e0b354'%20font-family='Noto%20Sans%20SC,%20PingFang%20SC,%20Microsoft%20YaHei,%20sans-serif'>学</text></svg>">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2601,6 +2601,23 @@ button { font-family: inherit; cursor: pointer; }
 .vc-p .tone-strip .ink-ic { width: 20px; height: 15px; }
 .kid-p .tone-strip .ink-ic { width: 22px; height: 17px; }
 .ph-p .tone-strip .ink-ic, .d-p .tone-strip .ink-ic { width: 17px; height: 13px; }
+
+/* ---------- Бумажные ярлыки: заголовки панелей ---------- */
+/* Заголовок панели — как ярлык, вырезанный ножницами из плотной бумаги
+   и наклеенный чуть набок: четыре разных радиуса углов («от руки»),
+   лёгкий наклон и тонкая тень одного слоя бумаги. Только ровный тон,
+   без градиентов. */
+.panel h3, .module-head h3 {
+  width: fit-content;
+  max-width: 100%;
+  background: rgba(var(--tint), .05);
+  border: 1px solid rgba(var(--tint), .16);
+  border-radius: 9px 7px 10px 6px / 7px 10px 6px 9px;
+  padding: 6px 13px 5px;
+  transform: rotate(-.4deg);
+  box-shadow: 0 1px 0 rgba(31,26,44,.06);
+}
+.quiz-done h3 { margin-left: auto; margin-right: auto; }
 
 </style>
 </head>
